@@ -21,6 +21,10 @@ describe("router", () => {
     expect(parseRoute(graphHref(filters))).toEqual({ page: "graph", ...filters });
   });
 
+  it("does not throw on a malformed escape in the hash", () => {
+    expect(parseRoute("#/node/%E0%A4%A")).toEqual({ page: "node", id: "%E0%A4%A" });
+  });
+
   it("keeps the default graph URL free of parameters", () => {
     expect(graphHref(DEFAULT_FILTERS)).toBe("#/graph");
     expect(parseRoute("#/graph")).toEqual({ page: "graph", ...DEFAULT_FILTERS });

@@ -20,9 +20,13 @@ generate options:
       --no-source       Do not embed .sqlx / .js source files
 
 serve options:
-  -d, --dir <dir>       Directory to serve (default: ./${DEFAULT_OUTPUT})
+  -p, --project <dir>   Dataform project directory; serves its ${DEFAULT_OUTPUT} folder (default: .)
+  -d, --dir <dir>       Directory to serve, when generate was run with --output
       --port <number>   Port (default: ${DEFAULT_PORT})
       --no-open         Do not open the browser
+
+  -h, --help            Show this help
+  -v, --version         Show the version
 `;
 
 export interface GenerateOptions {
@@ -61,6 +65,7 @@ export function parseGenerateArgs(argv: string[]): GenerateOptions {
 }
 
 export interface ServeOptions {
+  /** 絶対パス */
   dir: string;
   port: number;
   open: boolean;
@@ -70,12 +75,15 @@ export function parseServeArgs(argv: string[]): ServeOptions {
   const { values } = parseArgs({
     args: argv,
     options: {
-      dir: { type: "string", short: "d", default: DEFAULT_OUTPUT },
+      project: { type: "string", short: "p", default: "." },
+      dir: { type: "string", short: "d" },
       port: { type: "string", default: String(DEFAULT_PORT) },
       "no-open": { type: "boolean", default: false },
     },
   });
   const port = Number(values.port);
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error(`Invalid --port: ${values.port}`);
-  return { dir: values.dir, port, open: !values["no-open"] };
+  // generate と同じ -p で同じ場所を指せるようにする。-o で別の場所へ出した場合だけ -d を使う
+  const dir = path.resolve(values.dir ?? path.join(values.project, DEFAULT_OUTPUT));
+  return { dir, port, open: !values["no-open"] };
 }

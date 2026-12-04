@@ -1,10 +1,10 @@
-import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import type { CompiledGraph } from "../core/compiled-graph.js";
 import { errorMessage } from "./errors.js";
 import { isInside } from "./paths.js";
+import { runProcess } from "./process.js";
 
 /**
  * プロジェクトに入っている dataform CLI を優先し、無ければ PATH のものを使う。
@@ -14,27 +14,6 @@ import { isInside } from "./paths.js";
 function resolveDataformBin(projectDir: string): string {
   const local = path.join(projectDir, "node_modules", ".bin", process.platform === "win32" ? "dataform.cmd" : "dataform");
   return existsSync(local) ? local : "dataform";
-}
-
-interface ProcessResult {
-  code: number | null;
-  stdout: string;
-  stderr: string;
-}
-
-/** 外部コマンドを最後まで走らせて出力を集める。終了コードの解釈は呼び出し側に任せる */
-function runProcess(bin: string, args: string[], cwd: string): Promise<ProcessResult> {
-  return new Promise((resolve, reject) => {
-    const child = spawn(bin, args, { cwd, shell: process.platform === "win32" });
-    const stdout: Buffer[] = [];
-    const stderr: Buffer[] = [];
-    child.stdout.on("data", (chunk: Buffer) => stdout.push(chunk));
-    child.stderr.on("data", (chunk: Buffer) => stderr.push(chunk));
-    child.on("error", reject);
-    child.on("close", (code) => {
-      resolve({ code, stdout: Buffer.concat(stdout).toString("utf8"), stderr: Buffer.concat(stderr).toString("utf8") });
-    });
-  });
 }
 
 const GRAPH_KEYS = ["tables", "operations", "assertions", "declarations", "projectConfig", "graphErrors"];

@@ -51,10 +51,19 @@ function parseHide(value: string): HideSpec {
 
 const formatHide = ({ id, mode }: HideSpec) => (mode === "self" ? id : `${id}${HIDE_MODE_SEPARATOR}${mode satisfies HideMode}`);
 
+/** 壊れた `%` を含む hash でも投げない。そのままの文字列を返し、「該当なし」の案内に任せる */
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
+}
+
 export function parseRoute(hash: string): Route {
   const [pathPart = "", queryPart = ""] = hash.replace(/^#/, "").split("?");
   const segments = pathPart.split("/").filter(Boolean);
-  if (segments[0] === "node" && segments[1]) return { page: "node", id: decodeURIComponent(segments[1]) };
+  if (segments[0] === "node" && segments[1]) return { page: "node", id: safeDecode(segments[1]) };
   if (segments[0] === "graph") {
     const params = new URLSearchParams(queryPart);
     return {

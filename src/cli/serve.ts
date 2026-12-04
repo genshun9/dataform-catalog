@@ -31,7 +31,14 @@ export function serve({ dir, port, open }: ServeOptions): void {
   }
 
   const server = createServer((req, res) => {
-    const urlPath = decodeURIComponent((req.url ?? "/").split("?")[0] ?? "/");
+    let urlPath: string;
+    try {
+      urlPath = decodeURIComponent((req.url ?? "/").split("?")[0] ?? "/");
+    } catch {
+      // `%E0%A4%A` のような壊れたエスケープ。投げたままにするとサーバごと落ちる
+      res.writeHead(400).end("Bad request");
+      return;
+    }
     let filePath = path.resolve(root, `.${urlPath}`);
     if (filePath !== root && !isInside(root, filePath)) {
       res.writeHead(403).end("Forbidden");

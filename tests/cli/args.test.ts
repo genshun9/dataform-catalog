@@ -24,7 +24,12 @@ describe("parseGenerateArgs", () => {
 
 describe("parseServeArgs", () => {
   it("parses the port and the open flag", () => {
-    expect(parseServeArgs(["--port", "9000", "--no-open"])).toEqual({ dir: "dataform-catalog", port: 9000, open: false });
+    expect(parseServeArgs(["--port", "9000", "--no-open"])).toEqual({ dir: path.resolve("dataform-catalog"), port: 9000, open: false });
+  });
+
+  it("finds the folder that generate wrote for the same --project", () => {
+    expect(parseServeArgs(["-p", "some/project"]).dir).toBe(parseGenerateArgs(["-p", "some/project"]).outputDir);
+    expect(parseServeArgs(["-p", "some/project", "-d", "elsewhere"]).dir).toBe(path.resolve("elsewhere"));
   });
 
   it("rejects a port that is not a valid number", () => {
