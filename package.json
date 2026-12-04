@@ -1,0 +1,59 @@
+{
+  "name": "dataform-catalog",
+  "version": "0.1.0",
+  "description": "dbt-docs-like static catalog and lineage viewer for Dataform projects, built from `dataform compile --json`.",
+  "license": "MIT",
+  "author": "genshun",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/genshun9/dataform-catalog.git"
+  },
+  "homepage": "https://github.com/genshun9/dataform-catalog#readme",
+  "bugs": "https://github.com/genshun9/dataform-catalog/issues",
+  "type": "module",
+  "bin": {
+    "dataform-catalog": "dist/cli/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "packageManager": "pnpm@10.30.0",
+  "scripts": {
+    "build": "pnpm build:ui && pnpm build:cli",
+    "build:ui": "vite build",
+    "build:cli": "tsc -p tsconfig.cli.json",
+    "dev": "vite",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.cli.json --noEmit",
+    "check": "pnpm typecheck && pnpm test",
+    "prepack": "pnpm check && pnpm build"
+  },
+  "keywords": [
+    "dataform",
+    "bigquery",
+    "lineage",
+    "documentation",
+    "data-catalog"
+  ],
+  "devDependencies": {
+    "@types/cytoscape-dagre": "^2.3.4",
+    "@types/markdown-it": "^14.2.0",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "cytoscape": "^3.35.0",
+    "cytoscape-dagre": "^4.1.0",
+    "highlight.js": "^11.12.0",
+    "markdown-it": "^15.0.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "~7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  }
+}

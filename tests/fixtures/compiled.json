@@ -1,0 +1,99 @@
+{
+  "tables": [
+    {
+      "type": "view",
+      "enumType": "VIEW",
+      "target": { "database": "demo-project", "schema": "staging", "name": "stg_orders" },
+      "canonicalTarget": { "database": "demo-project", "schema": "staging", "name": "stg_orders" },
+      "query": "\nSELECT order_id, user_id, created_at FROM `demo-project.raw.orders`\n",
+      "disabled": false,
+      "fileName": "definitions/staging/stg_orders.sqlx",
+      "tags": ["staging", "daily"],
+      "actionDescriptor": {
+        "description": "Cleaned orders",
+        "columns": [
+          { "path": ["order_id"], "description": "Primary key" },
+          { "path": ["user", "id"], "description": "Nested user id" }
+        ]
+      },
+      "dependencyTargets": [{ "database": "demo-project", "schema": "raw", "name": "orders" }]
+    },
+    {
+      "type": "view",
+      "enumType": "VIEW",
+      "target": { "database": "demo-project", "schema": "staging", "name": "stg_users" },
+      "canonicalTarget": { "database": "demo-project", "schema": "staging", "name": "stg_users" },
+      "query": "SELECT user_id, email FROM `demo-project.raw.users`",
+      "disabled": false,
+      "fileName": "definitions/staging/stg_users.sqlx",
+      "tags": ["staging"],
+      "actionDescriptor": {},
+      "dependencyTargets": [{ "database": "demo-project", "schema": "raw", "name": "users" }]
+    },
+    {
+      "type": "incremental",
+      "enumType": "INCREMENTAL",
+      "target": { "database": "demo-project", "schema": "mart", "name": "fct_orders" },
+      "canonicalTarget": { "database": "demo-project", "schema": "mart", "name": "fct_orders" },
+      "query": "SELECT o.order_id, u.email, '</script>' AS tricky FROM `demo-project.staging.stg_orders` o JOIN `demo-project.staging.stg_users` u USING (user_id)",
+      "incrementalQuery": "SELECT o.order_id FROM `demo-project.staging.stg_orders` o WHERE created_at > CURRENT_DATE()",
+      "preOps": ["DECLARE checkpoint DEFAULT CURRENT_DATE()"],
+      "disabled": false,
+      "fileName": "definitions/mart/fct_orders.sqlx",
+      "tags": ["mart", "daily"],
+      "actionDescriptor": { "description": "Order facts" },
+      "bigquery": { "partitionBy": "DATE(created_at)", "clusterBy": ["user_id"] },
+      "dependencyTargets": [
+        { "database": "demo-project", "schema": "staging", "name": "stg_orders" },
+        { "database": "demo-project", "schema": "staging", "name": "stg_users" }
+      ]
+    },
+    {
+      "type": "table",
+      "enumType": "TABLE",
+      "target": { "database": "demo-project", "schema": "mart", "name": "rpt_daily_sales" },
+      "canonicalTarget": { "database": "demo-project", "schema": "mart", "name": "rpt_daily_sales" },
+      "query": "SELECT COUNT(*) AS orders FROM `demo-project.mart.fct_orders`",
+      "disabled": true,
+      "fileName": "definitions/mart/rpt_daily_sales.sqlx",
+      "tags": ["mart"],
+      "actionDescriptor": { "description": "Daily sales report" },
+      "dependencyTargets": [{ "database": "demo-project", "schema": "mart", "name": "fct_orders" }]
+    }
+  ],
+  "operations": [
+    {
+      "target": { "database": "demo-project", "schema": "mart", "name": "grant_access" },
+      "canonicalTarget": { "database": "demo-project", "schema": "mart", "name": "grant_access" },
+      "queries": ["GRANT SELECT ON TABLE `demo-project.mart.fct_orders` TO 'group:analysts@example.com'", "SELECT 1"],
+      "fileName": "definitions/ops/grant_access.sqlx",
+      "tags": [],
+      "dependencyTargets": [{ "database": "demo-project", "schema": "mart", "name": "fct_orders" }]
+    }
+  ],
+  "assertions": [
+    {
+      "target": { "database": "demo-project", "schema": "assertions", "name": "mart_fct_orders_assertions_uniqueKey_0" },
+      "canonicalTarget": { "database": "demo-project", "schema": "assertions", "name": "mart_fct_orders_assertions_uniqueKey_0" },
+      "query": "\nSELECT\n  *\nFROM (\n  SELECT\n    order_id,\n    COUNT(1) AS index_row_count\n  FROM `demo-project.mart.fct_orders`\n  GROUP BY order_id\n  ) AS data\nWHERE index_row_count > 1\n",
+      "fileName": "definitions/mart/fct_orders.sqlx",
+      "parentAction": { "database": "demo-project", "schema": "mart", "name": "fct_orders" },
+      "dependencyTargets": [{ "database": "demo-project", "schema": "mart", "name": "fct_orders" }]
+    }
+  ],
+  "declarations": [
+    {
+      "target": { "database": "demo-project", "schema": "raw", "name": "orders" },
+      "canonicalTarget": { "database": "demo-project", "schema": "raw", "name": "orders" },
+      "fileName": "definitions/sources/raw.js"
+    },
+    {
+      "target": { "database": "demo-project", "schema": "raw", "name": "users" },
+      "canonicalTarget": { "database": "demo-project", "schema": "raw", "name": "users" },
+      "fileName": "definitions/sources/raw.js"
+    }
+  ],
+  "projectConfig": { "warehouse": "bigquery", "defaultDatabase": "demo-project", "defaultSchema": "mart" },
+  "graphErrors": {},
+  "dataformCoreVersion": "3.0.0"
+}
