@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { SEARCH_FIELDS, type SearchField, search } from "../../core/search.js";
-import { buildTree, datasetPath, filePath } from "../../core/tree.js";
+import { buildTree, datasetPath, filePath, isBuiltInAssertion } from "../../core/tree.js";
 import type { ActionId, Catalog } from "../../core/types.js";
 import { ActionTree } from "./action-tree.js";
 import { SearchResults } from "./search-results.js";
@@ -31,7 +31,15 @@ export const Sidebar = ({ catalog, currentId }: SidebarProps) => {
     setFields(next);
   };
 
-  const tree = useMemo(() => buildTree(catalog.nodes, mode === "files" ? filePath : datasetPath), [catalog, mode]);
+  const tree = useMemo(() => {
+    if (mode === "datasets") return buildTree(catalog.nodes, datasetPath);
+    // 自動生成の assertion は親と同じフォルダに長い名前で並び、テーブルを下へ押しやる。ファイルの一覧からは外し、
+    // 親アクションのページ（Assertions 欄）と検索、Datasets の一覧から辿ってもらう
+    return buildTree(
+      catalog.nodes.filter((n) => !isBuiltInAssertion(n)),
+      filePath,
+    );
+  }, [catalog, mode]);
   const hits = useMemo(() => search(query, catalog.nodes, fields), [query, catalog, fields]);
 
   return (

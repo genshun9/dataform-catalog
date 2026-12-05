@@ -102,6 +102,25 @@ export function layoutComponents(cy: cytoscape.Core, aspect: number, mode: Graph
   });
 }
 
+export interface Rect {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+/**
+ * target が cover に隠れないよう動かす量。重なっていなければ動かさない。
+ * cover は右上に出るカードを想定し、左へ逃がすか下へ逃がすか、動きの小さいほうを選ぶ。
+ */
+export function shiftToReveal(target: Rect, cover: Rect, margin: number): Position {
+  const overlaps = target.right > cover.left && target.left < cover.right && target.bottom > cover.top && target.top < cover.bottom;
+  if (!overlaps) return { x: 0, y: 0 };
+  const left = target.right - cover.left + margin;
+  const down = cover.bottom - target.top + margin;
+  return left <= down ? { x: -left, y: 0 } : { x: 0, y: down };
+}
+
 export function fitToView(cy: cytoscape.Core): void {
   cy.fit(undefined, FIT_PADDING);
   // ノードが少ないと fit が拡大しすぎるので、等倍を上限にする

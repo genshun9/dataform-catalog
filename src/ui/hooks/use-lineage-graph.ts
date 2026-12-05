@@ -4,12 +4,15 @@ import { type RefObject, useEffect, useRef, useState } from "react";
 import type { ActionId, CatalogNode } from "../../core/types.js";
 import { navigate, nodeHref } from "../router.js";
 import { buildElements, buildStyle, exportPng, highlight, readGraphColors } from "../utils/graph-elements.js";
-import { type GraphMode, fitToView, layoutComponents } from "../utils/graph-layout.js";
+import { type GraphMode, fitToView, layoutComponents, shiftToReveal } from "../utils/graph-layout.js";
 import { useEscapeKey } from "./use-escape-key.js";
 
 cytoscape.use(dagre);
 
 const PNG_FILE_NAME = "dataform-lineage.png";
+/** 選んだノードをカードの陰から出すときに、カードとの間に空ける幅 */
+const REVEAL_MARGIN = 24;
+const REVEAL_DURATION_MS = 200;
 
 interface UseLineageGraphArgs {
   nodes: readonly CatalogNode[];
@@ -21,6 +24,8 @@ interface UseLineageGraphArgs {
 interface UseLineageGraphResult {
   /** グラフを描く先の要素に付ける */
   containerRef: RefObject<HTMLDivElement | null>;
+  /** 選択中ノードのカードに付ける。カードが選んだノードを隠さないよう、位置を測るのに使う */
+  cardRef: RefObject<HTMLDivElement | null>;
   /** full で選択中のノード */
   selected: CatalogNode | undefined;
   clearSelection: () => void;
@@ -35,6 +40,7 @@ interface UseLineageGraphResult {
  */
 export const useLineageGraph = ({ nodes, focusId, mode }: UseLineageGraphArgs): UseLineageGraphResult => {
   const containerRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const cyRef = useRef<cytoscape.Core | null>(null);
   const [selectedId, setSelectedId] = useState<ActionId | null>(null);
 
@@ -85,6 +91,25 @@ export const useLineageGraph = ({ nodes, focusId, mode }: UseLineageGraphArgs): 
     };
   }, [nodes, focusId, mode]);
 
+  // カードは図の右上に重ねて出すので、右上のノードを選ぶと選んだもの自身が隠れる。隠れたときだけ図をずらす
+  useEffect(() => {
+    const cy = cyRef.current;
+    const container = containerRef.current;
+    const card = cardRef.current;
+    if (!selectedId || !cy || !container || !card) return;
+    const node = cy.getElementById(selectedId);
+    if (node.empty()) return;
+    const origin = container.getBoundingClientRect();
+    const cover = card.getBoundingClientRect();
+    const box = node.renderedBoundingBox();
+    const shift = shiftToReveal(
+      { left: box.x1, top: box.y1, right: box.x2, bottom: box.y2 },
+      { left: cover.left - origin.left, top: cover.top - origin.top, right: cover.right - origin.left, bottom: cover.bottom - origin.top },
+      REVEAL_MARGIN,
+    );
+    if (shift.x !== 0 || shift.y !== 0) cy.animate({ panBy: shift }, { duration: REVEAL_DURATION_MS });
+  }, [selectedId]);
+
   const clearSelection = () => {
     if (cyRef.current) highlight(cyRef.current, null);
     setSelectedId(null);
@@ -104,5 +129,5 @@ export const useLineageGraph = ({ nodes, focusId, mode }: UseLineageGraphArgs): 
   };
 
   const selected = selectedId ? nodes.find((n) => n.id === selectedId) : undefined;
-  return { containerRef, selected, clearSelection, fitToScreen, downloadPng };
+  return { containerRef, cardRef, selected, clearSelection, fitToScreen, downloadPng };
 };

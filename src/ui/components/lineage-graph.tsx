@@ -17,7 +17,7 @@ interface LineageGraphProps {
 }
 
 export const LineageGraph = ({ nodes, focusId, height, mode, actions }: LineageGraphProps) => {
-  const { containerRef, selected, clearSelection, fitToScreen, downloadPng } = useLineageGraph({ nodes, focusId, mode });
+  const { containerRef, cardRef, selected, clearSelection, fitToScreen, downloadPng } = useLineageGraph({ nodes, focusId, mode });
   const presentTypes = NODE_TYPES.filter((type) => nodes.some((n) => n.type === type));
 
   return (
@@ -33,7 +33,7 @@ export const LineageGraph = ({ nodes, focusId, height, mode, actions }: LineageG
               Download PNG
             </button>
           </div>
-          {selected && <SelectedCard node={selected} actions={actions?.(selected) ?? []} onClose={clearSelection} />}
+          {selected && <SelectedCard ref={cardRef} node={selected} actions={actions?.(selected) ?? []} onClose={clearSelection} />}
         </div>
       )}
       {mode === "full" && (

@@ -15,6 +15,12 @@ export const filePath: TreePath = (node) => (node.fileName ? node.fileName.split
 /** 出力先の BigQuery プロジェクトとデータセットで分ける */
 export const datasetPath: TreePath = (node) => [node.database, node.schema];
 
+/**
+ * config の `assertions`（uniqueKey / nonNull など）から自動で作られた assertion か。
+ * 自分のファイルを持たず、fileName は親アクションのファイルを指す。
+ */
+export const isBuiltInAssertion = (node: CatalogNode): boolean => node.type === "assertion" && node.parent !== undefined;
+
 export function buildTree(nodes: readonly CatalogNode[], pathOf: TreePath): TreeDir {
   const root: TreeDir = { dirs: new Map(), nodes: [] };
   for (const node of nodes) {

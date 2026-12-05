@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildTree, containsNode, datasetPath, filePath } from "../../src/core/tree.js";
+import { buildTree, containsNode, datasetPath, filePath, isBuiltInAssertion } from "../../src/core/tree.js";
 import { catalog, node } from "../helpers.js";
 
 describe("buildTree", () => {
@@ -14,6 +14,15 @@ describe("buildTree", () => {
     const tree = buildTree(catalog.nodes, datasetPath);
     const stg = node("stg_orders");
     expect(tree.dirs.get(stg.database)?.dirs.get(stg.schema)?.nodes.map((n) => n.name)).toContain("stg_orders");
+  });
+});
+
+describe("isBuiltInAssertion", () => {
+  it("is true only for assertions generated from a config block", () => {
+    const builtIn = catalog.nodes.filter(isBuiltInAssertion);
+    expect(builtIn.length).toBeGreaterThan(0);
+    expect(builtIn.every((n) => n.type === "assertion" && n.parent)).toBe(true);
+    expect(isBuiltInAssertion(node("fct_orders"))).toBe(false);
   });
 });
 

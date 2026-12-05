@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import type { CatalogNode } from "../../core/types.js";
 import { nodeHref } from "../router.js";
 import type { NodeAction } from "../utils/node-actions.js";
@@ -8,11 +9,12 @@ interface SelectedCardProps {
   /** まとまりごとの操作。まとまりの間に区切りが入る */
   actions: readonly NodeAction[][];
   onClose: () => void;
+  ref?: Ref<HTMLDivElement>;
 }
 
 /** リネージ図で選んだアクションの概要と、そこから行える操作 */
-export const SelectedCard = ({ node, actions, onClose }: SelectedCardProps) => (
-  <div className="graph-card" role="region" aria-label="Selected action" aria-live="polite">
+export const SelectedCard = ({ node, actions, onClose, ref }: SelectedCardProps) => (
+  <div ref={ref} className="graph-card" role="region" aria-label="Selected action" aria-live="polite">
     <div className="graph-card-title">
       <TypeBadge type={node.type} />
       <strong>{node.name}</strong>
