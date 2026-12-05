@@ -5,7 +5,7 @@ It never connects to BigQuery, so it needs no credentials.
 
 [日本語](README.ja.md)
 
-![Narrowing the lineage graph and opening an action's page](docs/demo.gif)
+![Narrowing the lineage graph and opening an action's page](https://raw.githubusercontent.com/genshun9/dataform-catalog/main/docs/demo.gif)
 
 ## Usage
 

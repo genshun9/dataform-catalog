@@ -5,7 +5,7 @@ BigQueryには接続しないので認証は不要です。
 
 [English](README.md)
 
-![リネージを絞り込み、アクションの詳細ページを開くデモ](docs/demo.gif)
+![リネージを絞り込み、アクションの詳細ページを開くデモ](https://raw.githubusercontent.com/genshun9/dataform-catalog/main/docs/demo.gif)
 
 ## 使い方
 
